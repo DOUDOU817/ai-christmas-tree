@@ -921,5 +921,27 @@ window.__x={setTheme,BF,SN,WZ,setSnow,clear:()=>clearPhotos(),get build(){return
 requestAnimationFrame(frame);
 }
 </script>
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const imgs = [
+      '4583c34dd0387c562c7baee60d9deb27.jpg',
+      'b51095b74e41b6e4c959bc3189e2f990.jpg',
+      'e402ae5629edd05e5803e3a036eb3963.jpg'
+    ];
+    Promise.all(imgs.map(u => fetch(u).then(r => r.blob())))
+      .then(blobs => {
+        const dt = new DataTransfer();
+        blobs.forEach((b, i) => dt.items.add(new File([b], 'p' + i + '.jpg', { type: 'image/jpeg' })));
+        const el = document.getElementById('file');
+        el.files = dt.files;
+        el.dispatchEvent(new Event('change'));
+        el.dispatchEvent(new Event('input'));
+        console.log('已加载照片数:', el.files.length);
+      })
+      .catch(e => console.warn('照片加载失败:', e));
+  }, 5000);
+});
+</script>
 </body>
 </html>
