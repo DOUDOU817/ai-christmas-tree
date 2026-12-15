@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Merry Christmas!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
 <style>
 /*
 VOICE: quiet, glowing, a winter night under the aurora
@@ -915,6 +915,8 @@ const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,
 const kick=()=>{ if(!Music.on&&!Music.userOff) Music.start(); removeEventListener('pointerdown',kick,true); removeEventListener('keydown',kick,true); };
 addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#bMusic')) return; kick(); },{capture:true,once:true});
 addEventListener('keydown',kick,true);
+// 预取音频缓冲但不播放：首屏空闲时静默下载 bgm.mp3，点击即响
+window.addEventListener('load',()=>{ try{ Music.init(); if(Music.el.load) Music.el.load(); }catch(e){} },{once:true});
 $('#bMusic').addEventListener('click',()=>Music.toggle());
 
 window.__x={setTheme,BF,SN,WZ,setSnow,clear:()=>clearPhotos(),get build(){return build},set build(v){build=v},scatter:toggleScatter,addTestPhoto:addPhoto,get items(){return items},set focus(v){focus=v}};
@@ -922,25 +924,20 @@ requestAnimationFrame(frame);
 }
 </script>
 <script>
+// 照片加载：首屏 400ms 后立即开始，逐张下载，谁先到谁先挂上树，不再等全部、不再硬等 5 秒
 window.addEventListener('load', () => {
-  setTimeout(() => {
-    const imgs = [
-      '4583c34dd0387c562c7baee60d9deb27.jpg',
-      'b51095b74e41b6e4c959bc3189e2f990.jpg',
-      'e402ae5629edd05e5803e3a036eb3963.jpg'
-    ];
-    Promise.all(imgs.map(u => fetch(u).then(r => r.blob())))
-      .then(blobs => {
-        const dt = new DataTransfer();
-        blobs.forEach((b, i) => dt.items.add(new File([b], 'p' + i + '.jpg', { type: 'image/jpeg' })));
-        const el = document.getElementById('file');
-        el.files = dt.files;
-        el.dispatchEvent(new Event('change'));
-        el.dispatchEvent(new Event('input'));
-        console.log('已加载照片数:', el.files.length);
-      })
-      .catch(e => console.warn('照片加载失败:', e));
-  }, 5000);
+  const imgs = [
+    '4583c34dd0387c562c7baee60d9deb27.jpg',
+    'b51095b74e41b6e4c959bc3189e2f990.jpg',
+    'e402ae5629edd05e5803e3a036eb3963.jpg'
+  ];
+  const el = document.getElementById('file');
+  const dt = new DataTransfer();
+  let n = 0;
+  const fire = () => { el.files = dt.files; el.dispatchEvent(new Event('change')); el.dispatchEvent(new Event('input')); };
+  const add = (b, i) => { dt.items.add(new File([b], 'p' + i + '.jpg', { type: 'image/jpeg' })); n++; fire(); console.log('已加载照片数:', n); };
+  const start = () => imgs.forEach((u, i) => fetch(u).then(r => r.ok ? r.blob() : Promise.reject(u)).then(b => add(b, i)).catch(e => console.warn('照片加载失败:', u, e)));
+  setTimeout(start, 400);
 });
 </script>
 </body>
