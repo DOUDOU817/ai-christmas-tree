@@ -244,7 +244,7 @@ const FXN=70, fxData=new Float32Array(FXN*4), bFx=gl.createBuffer(); gl.bindBuff
 
 let W=1,H=1,dpr=1,aspect=1,zoom=1;
 const sc=$('#snow'), sx=sc.getContext('2d');
-function resize(){ dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; aspect=W/H; zoom=Math.min(.88,aspect*1.25);
+function resize(){ dpr=Math.min(3,devicePixelRatio||1); W=innerWidth; H=innerHeight; aspect=W/H; zoom=Math.min(.88,aspect*1.25);
   cv.width=W*dpr|0; cv.height=H*dpr|0; sc.width=W*dpr|0; sc.height=H*dpr|0; gl.viewport(0,0,cv.width,cv.height); }
 addEventListener('resize',resize); resize();
 
@@ -257,7 +257,7 @@ const leader=u=>ribbon(u);
 /* ================== gifts under the tree: one luminous, softly lit family ================== */
 function giftTex(c){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); return t; }
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); gl.texParameterf(gl.TEXTURE_2D,0x84FE, return t; }
 function sprite(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.lineJoin='round'; g.lineCap='round'; draw(g,w,h);
   const o=document.createElement('canvas'); o.width=w; o.height=h; const og=o.getContext('2d');
   og.shadowColor='rgba(255,236,214,.55)'; og.shadowBlur=w*.06; og.drawImage(c,0,0); og.shadowBlur=0; og.drawImage(c,0,0); return o; }
